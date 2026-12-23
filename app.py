@@ -1,3 +1,5 @@
+import os
+
 import pandas as pd
 import streamlit as st
 from sklearn.linear_model import LogisticRegression
@@ -7,6 +9,8 @@ from sklearn.preprocessing import OneHotEncoder
 FEATURES = ["contact_type", "location", "category", "subcategory",
             "impact", "urgency", "priority", "assignment_group"]
 
+DATA_FILE = ("incident_data.csv.gz" if os.path.exists("incident_data.csv.gz")
+             else "incident_event_log.csv")
 STAGES = ["New", "Active", "Awaiting User Info", "Awaiting Vendor", "Awaiting Problem"]
 
 st.set_page_config(page_title="ITSM Incident Intelligence", layout="wide")
@@ -14,7 +18,7 @@ st.set_page_config(page_title="ITSM Incident Intelligence", layout="wide")
 
 @st.cache_data
 def load_data():
-    df = pd.read_csv("incident_event_log.csv", na_values="?", low_memory=False)
+    df = pd.read_csv(DATA_FILE, na_values="?", low_memory=False)
     df["opened_at"] = pd.to_datetime(df["opened_at"], dayfirst=True)
     df = df.sort_values(["number", "sys_mod_count"])
     first = df.groupby("number").head(1).set_index("number")
